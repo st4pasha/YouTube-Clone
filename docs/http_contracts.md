@@ -101,7 +101,7 @@
             "channel_name": "MisterBist"
         }
 
-        Response: 200 OK
+        Response: 201 OK
         {
             "id": 1,
             "channel_name": "MisterBist",
