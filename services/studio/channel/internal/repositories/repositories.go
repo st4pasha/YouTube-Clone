@@ -41,7 +41,7 @@ func SubscribeOnChannel(channelID int) error {
 	if err != nil {
 		return err
 	}
-	
+
 	rows, err := result.RowsAffected()
 	if err != nil {
 		return err
@@ -62,8 +62,18 @@ func DeleteChannel(channelID int) error {
 
 	q := `DELETE FROM channels WHERE id = ?`
 
-	if _, err := db.Exec(q, channelID); err != nil {
+	result, err := db.Exec(q, channelID)
+	if err != nil {
 		return err
+	}
+
+	rows, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+
+	if rows == 0 {
+		return sql.ErrNoRows
 	}
 
 	return nil

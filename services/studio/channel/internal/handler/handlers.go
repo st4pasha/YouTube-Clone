@@ -57,13 +57,12 @@ func handleSubscribeChannel(w http.ResponseWriter, r *http.Request) {
 
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-		http.Error(w, "Status Bad Request", http.StatusBadRequest)
+			http.Error(w, "Status Bad Request", http.StatusBadRequest)
+			return
+		}
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
-	http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-	return
-	}
-	
 
 	w.WriteHeader(201)
 }
@@ -77,7 +76,13 @@ func handleDeleteChannel(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := service.DeleteChannel(channelIDInt); err != nil {
+	err = service.DeleteChannel(channelIDInt)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			http.Error(w, "Status Bad Request", http.StatusBadRequest)
+			return
+		}
+
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
