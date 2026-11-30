@@ -4,6 +4,8 @@ import (
 	"database/sql"
 
 	"github.com/st4pasha/YouTube-Clone/services/studio/channel/internal/models"
+
+	_ "github.com/mattn/go-sqlite3"
 )
 
 func CreateChannel(channelName string) (models.Channel, error) {
@@ -34,8 +36,15 @@ func SubscribeOnChannel(channelID int) error {
 	
 	q := `UPDATE channels SET followers = followers + 1 WHERE id = ?`
 
-	if _, err := db.Exec(q, channelID); err != nil {
+	result, err := db.Exec(q, channelID)
+
+	rows, err := result.RowsAffected()
+	if err != nil {
 		return err
+	}
+
+	if rows == 0 {
+		return sql.ErrNoRows
 	}
 
 	return nil
@@ -56,7 +65,7 @@ func DeleteChannel(channelID int) error {
 	return nil
 }
 func getConn() (*sql.DB, error) {
-	db, err := sql.Open("sqlite3", "services/studio/channel/internal/data/videos.db")
+	db, err := sql.Open("sqlite3", "services/studio/channel/internal/data/channel.db")
 	if err != nil {
 		return nil, err
 	}

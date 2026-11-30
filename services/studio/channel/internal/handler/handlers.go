@@ -1,7 +1,9 @@
 package handler
 
 import (
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strconv"
 
@@ -31,7 +33,7 @@ func handleCreateChannel(w http.ResponseWriter, r *http.Request) {
 
 	w.WriteHeader(201)
 
-	if err := writeJSON(createdChannel, w, 201); err != nil {
+	if err := writeJSON(createdChannel, w); err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
@@ -51,10 +53,17 @@ func handleSubscribeChannel(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := service.SubscribeOnChannel(channelIDInt); err != nil {
+	err = service.SubscribeOnChannel(channelIDInt)
+
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
 		http.Error(w, "Status Bad Request", http.StatusBadRequest)
 		return
 	}
+	http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+	return
+	}
+	
 
 	w.WriteHeader(201)
 }
@@ -86,8 +95,6 @@ func RegisterHandlers() *chi.Mux {
 	return router
 }
 
-func writeJSON(v any, w http.ResponseWriter, status int) error {
-	w.WriteHeader(status)
-
+func writeJSON(v any, w http.ResponseWriter) error {
 	return json.NewEncoder(w).Encode(v)
 }

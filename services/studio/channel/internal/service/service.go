@@ -8,7 +8,7 @@ import (
 func CreateChannel(channelName string) (models.Channel, error) {
 	createdChannel, err := repositories.CreateChannel(channelName)
 	if err != nil {
-		return models.Channel{}, nil	
+		return models.Channel{}, err
 	}
 	return createdChannel, nil
 }
