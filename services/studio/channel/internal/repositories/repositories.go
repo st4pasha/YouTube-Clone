@@ -38,6 +38,10 @@ func SubscribeOnChannel(channelID int) error {
 
 	result, err := db.Exec(q, channelID)
 
+	if err != nil {
+		return err
+	}
+	
 	rows, err := result.RowsAffected()
 	if err != nil {
 		return err
