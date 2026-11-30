@@ -8,8 +8,8 @@ import (
 	"strconv"
 
 	"github.com/go-chi/chi/v5"
-	"github.com/st4pasha/YouTube-Clone/services/studio/channel/internal/dto"
-	"github.com/st4pasha/YouTube-Clone/services/studio/channel/internal/service"
+	"github.com/st4pasha/YouTube-Clone/services/studio/internal/channel/dto"
+	"github.com/st4pasha/YouTube-Clone/services/studio/internal/channel/service"
 )
 
 func handleCreateChannel(w http.ResponseWriter, r *http.Request) {

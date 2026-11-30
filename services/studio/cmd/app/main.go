@@ -3,7 +3,7 @@ package main
 import (
 	"net/http"
 
-	"github.com/st4pasha/YouTube-Clone/services/studio/channel/internal/handler"
+	"github.com/st4pasha/YouTube-Clone/services/studio/internal/channel/handler"
 )
 
 func main(){
