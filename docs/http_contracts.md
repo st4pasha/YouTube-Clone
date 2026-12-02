@@ -2,7 +2,7 @@
 
 1) GET /app/v1/watch
 
-* Watch отправляет запрос в Studio: GET /video
+* Watch отправляет запрос в Studio: GET /videos
 
 ``` json
     Request: None
@@ -30,7 +30,7 @@
 
 2) GET app/v1/watch/{channel_id}
 
-* Watch отправляет запрос в Studio: GET /video/{channel_id}
+* Watch отправляет запрос в Studio: GET /videos/{channel_id}
 
 ``` json
     Request: None
@@ -49,7 +49,7 @@
 
 3) GET app/v1/watch/{channel_id}/{video_id} 
 
-* Watch отправляет запрос в Studio: GET /video/{channel_id}/{video_id}
+* Watch отправляет запрос в Studio: GET /videos/{channel_id}/{video_id}
 
 ``` json 
     Request: None
@@ -67,7 +67,7 @@
 
 4) POST app/v1/watch/likes/{channel_id}/{video_id}
 
-* Watch отправляет запрос в Studio: POST /video/like/{channel_id}/{video_id}
+* Watch отправляет запрос в Studio: POST /videos/like/{video_id}
 
 ``` json
     Request: None
@@ -80,7 +80,7 @@
 
 5) POST app/v1/watch/subscribe/{channel_id}
 
-* Watch отправляет запрос в Studio: POST /channel/subscribe/{channel_id}
+* Watch отправляет запрос в Studio: POST /channels/subscribe/{channel_id}
 
 ``` json
     Request: None
@@ -93,7 +93,7 @@
 ```
 
 
-6) POST /channel - Создать канал
+6) POST /channels - Создать канал
 
         ```sql
         Request:
@@ -108,7 +108,7 @@
             "followers":, 50000000
         }
         ```
-7) POST /channel/subscribe/channel_id - подписаться на канал 
+7) POST /channels/subscribe/channel_id - подписаться на канал 
 
     ```sql 
         Request: None
@@ -116,14 +116,14 @@
         Response: 201 Created
     ```
 
-8) DELETE /channel/channel_id - Удалить канал
+8) DELETE /channels/channel_id - Удалить канал
 
     Request: None
     Response: 204 No content
 
 
 
-9) POST /video/channel_id - создать видео на определенном канале
+9) POST /videos/channel_id - создать видео на определенном канале
     ```sql
     Request 
     {
@@ -139,14 +139,14 @@
         "likes":, 0
     }
     ```
-10) POST /video/like/channel_id/video_id - ставит лайк на видео 
+10) POST /videos/like/video_id - ставит лайк на видео 
 
     ``` sql 
         Request: None
         Response: 201 Created
     ```
 
-11) GET /video/channel_id/video_id - отдает пользователю определенное видео на определенном канале
+11) GET /videos/video_id - отдает пользователю определенное видео на определенном канале
 
     ```sql
     Request: None
@@ -162,7 +162,7 @@
     ```
 
 
-12) GET /video/channel_id - Получить все видео с канала
+12) GET /videos/channel_id - Получить все видео с канала
 
     ```sql
     Response: 200 OK
@@ -178,7 +178,7 @@
     ]
     ```
 
-13) GET /video - Лентва рекомендаций([]Video, все видео со всех каналов с сортировкой по просмотрам)
+13) GET /videos - Лентва рекомендаций([]Video, все видео со всех каналов с сортировкой по просмотрам)
 
     ``` sql
     Request: None
@@ -205,7 +205,7 @@
     ```
 
 
-14) DELETE /video/channel_id/video_id - удаляет определенное видео на определенном канале
+14) DELETE /videos/channel_id/video_id - удаляет определенное видео на определенном канале
     
     ``` sql
         Response: None

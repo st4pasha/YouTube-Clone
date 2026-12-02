@@ -20,6 +20,7 @@
 
 3) ``` sql
     Table channel_videos {
+        id int primary key
         channel_id int
         video_id int
     }

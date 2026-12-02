@@ -12,7 +12,7 @@ import (
 	"github.com/st4pasha/YouTube-Clone/services/studio/internal/channel/service"
 )
 
-func handleCreateChannel(w http.ResponseWriter, r *http.Request) {
+func HandleCreateChannel(w http.ResponseWriter, r *http.Request) {
 	var channel dto.ChannelCreateDTO
 
 	if err := json.NewDecoder(r.Body).Decode(&channel); err != nil {
@@ -39,7 +39,7 @@ func handleCreateChannel(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func handleSubscribeChannel(w http.ResponseWriter, r *http.Request) {
+func HandleSubscribeChannel(w http.ResponseWriter, r *http.Request) {
 	channelID := chi.URLParam(r, "channel_id")
 
 	if channelID == "" {
@@ -67,7 +67,7 @@ func handleSubscribeChannel(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(201)
 }
 
-func handleDeleteChannel(w http.ResponseWriter, r *http.Request) {
+func HandleDeleteChannel(w http.ResponseWriter, r *http.Request) {
 	channelID := chi.URLParam(r, "channel_id")
 
 	channelIDInt, err := strconv.Atoi(channelID)
@@ -90,16 +90,7 @@ func handleDeleteChannel(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-func RegisterHandlers() *chi.Mux {
-	router := chi.NewRouter()
 
-	router.Post("/channel", handleCreateChannel)
-	router.Post("/channel/subscribe/{channel_id}", handleSubscribeChannel)
-	router.Delete("/channel/{channel_id}", handleDeleteChannel)
-
-	return router
-}
-
-func writeJSON(v any, w http.ResponseWriter) error {
+func writeJSON(v any, w http.ResponseWriter) error { 
 	return json.NewEncoder(w).Encode(v)
 }

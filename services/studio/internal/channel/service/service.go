@@ -28,3 +28,13 @@ func DeleteChannel(channelID int) error {
 
 	return nil
 }
+
+func ExistsChannel(channelID int) (bool, error) {
+	exists, err := repositories.ExistsChannel(channelID)
+
+	if err != nil {
+		return false, err
+	}
+
+	return exists, nil
+}
