@@ -3,6 +3,7 @@ package repositories
 import (
 	"database/sql"
 
+	_ "github.com/mattn/go-sqlite3"
 	"github.com/st4pasha/YouTube-Clone/services/studio/internal/video/models"
 )
 

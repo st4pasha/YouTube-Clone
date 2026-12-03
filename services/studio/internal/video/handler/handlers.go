@@ -63,7 +63,7 @@ func HandleCreateVideo(w http.ResponseWriter, r *http.Request) {
 }
 
 func HandleLikeVideo(w http.ResponseWriter, r *http.Request) {
-	videoID := chi.URLParam(r, "channel_id")
+	videoID := chi.URLParam(r, "video_id")
 
 	videoIDInt, err := strconv.Atoi(videoID)
 
