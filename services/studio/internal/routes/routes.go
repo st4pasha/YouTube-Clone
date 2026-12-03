@@ -12,7 +12,6 @@ func RegisterRoutes(r *chi.Mux) {
 	r.Post("/channels", channel.HandleCreateChannel)
 	r.Post("/channels/subscribe/{channel_id}", channel.HandleSubscribeChannel)
 	r.Delete("/channels/{channel_id}", channel.HandleDeleteChannel)
-	r.Get("/channels/{channel_id}/videos", channel.HandleGetVideosChannel)
 
 	// video routes
 	r.Post("/videos/{channel_id}", video.HandleCreateVideo)
@@ -20,4 +19,5 @@ func RegisterRoutes(r *chi.Mux) {
 	r.Get("/videos/{video_id}", video.HandleGetVideo)
 	r.Get("/videos", video.HandleGetVideos)
 	r.Delete("/videos/{video_id}", video.HandelDeleteVideo)
+	r.Get("/videos/channel/{channel_id}", video.HandleGetVideosChannel)
 }

@@ -67,7 +67,7 @@ func GetVideo(videoID int) (models.Video, error) {
 	var video models.Video
 
 	db, err := getConn()
-	
+
 	if err != nil {
 		return models.Video{}, err
 	}
@@ -99,8 +99,8 @@ func GetVideos() ([]models.Video, error) {
 
 	q := `SELECT * FROM videos`
 	rows, err := db.Query(q)
-	
-	if err != nil  {
+
+	if err != nil {
 		return nil, err
 	}
 
@@ -108,7 +108,7 @@ func GetVideos() ([]models.Video, error) {
 
 		var video models.Video
 
-		if err := rows.Scan(&video.ID, &video.Title, &video.Description, &video.Views, &video.Likes); err !=  nil {
+		if err := rows.Scan(&video.ID, &video.Title, &video.Description, &video.Views, &video.Likes); err != nil {
 			return nil, err
 		}
 
@@ -154,7 +154,57 @@ func DeleteVideo(videoID int) error {
 	}
 
 	return nil
-	
+
+}
+
+func GetVideosChannel(channelID int) ([]models.Video, error) {
+
+	var IDsVideo []int
+
+	var videos []models.Video
+	db, err := getConn()
+
+	if err != nil {
+		return []models.Video{}, err
+	}
+
+	q := `SELECT video_id FROM channel_video WHERE channel_id = ?`
+
+	rows, err := db.Query(q, channelID)
+
+	if err != nil {
+		return []models.Video{}, err
+	}
+
+	for rows.Next() {
+
+		var id int
+
+		if err := rows.Scan(&id); err != nil {
+			return []models.Video{}, err
+		}
+
+		IDsVideo = append(IDsVideo, id)
+	}
+
+	if rows.Err() != nil {
+		return []models.Video{}, rows.Err()
+	}
+
+	q = `SELECT * FROM videos WHERE id = ?`
+
+	for _, id := range IDsVideo {
+
+		var video models.Video
+
+		if err := db.QueryRow(q, id).Scan(&video.ID, &video.Title, &video.Description, &video.Views, &video.Likes); err != nil {
+			return []models.Video{}, err
+		}
+
+		videos = append(videos, video)
+	}
+
+	return videos, nil
 }
 func getConn() (*sql.DB, error) {
 	db, err := sql.Open("sqlite3", "services/studio/internal/video/data/videos.db")

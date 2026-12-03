@@ -9,7 +9,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/st4pasha/YouTube-Clone/services/studio/internal/video/dto"
-	"github.com/st4pasha/YouTube-Clone/services/studio/internal/video/serivce"
+	service "github.com/st4pasha/YouTube-Clone/services/studio/internal/video/serivce"
 )
 
 func HandleCreateVideo(w http.ResponseWriter, r *http.Request) {
@@ -24,7 +24,7 @@ func HandleCreateVideo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	exists, err := serivce.CheckExistsChannel(channelIDInt)
+	exists, err := service.CheckExistsChannel(channelIDInt)
 
 	if err != nil {
 		http.Error(w, "Internal Servr Error", http.StatusInternalServerError)
@@ -46,7 +46,7 @@ func HandleCreateVideo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	video, err := serivce.CreateVideo(createVideoDTO.Title, createVideoDTO.Description, channelIDInt)
+	video, err := service.CreateVideo(createVideoDTO.Title, createVideoDTO.Description, channelIDInt)
 
 	if err != nil {
 		http.Error(w, "Internal Servr Error", http.StatusInternalServerError)
@@ -72,7 +72,7 @@ func HandleLikeVideo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = serivce.LikeVideo(videoIDInt)
+	err = service.LikeVideo(videoIDInt)
 
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -98,7 +98,7 @@ func HandleGetVideo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	video, err := serivce.GetVideo(videoIDInt)
+	video, err := service.GetVideo(videoIDInt)
 
 	if err != nil {
 		http.Error(w, "Internal Servr Error", http.StatusInternalServerError)
@@ -111,8 +111,32 @@ func HandleGetVideo(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+func HandleGetVideosChannel(w http.ResponseWriter, r *http.Request) {
+	channelID := chi.URLParam(r, "channel_id")
+
+	channelIDInt, err := strconv.Atoi(channelID)
+
+	if err != nil {
+		http.Error(w, "Bad Request Error", http.StatusBadRequest)
+		return
+	}
+
+	videos, err := service.GetVideosChannel(channelIDInt)
+
+	if err != nil {
+		http.Error(w, "Internal Servr Error", http.StatusInternalServerError)
+		return
+	}
+
+	if err := writeJSON(videos, w); err != nil {
+		http.Error(w, "Internal Servr Error", http.StatusInternalServerError)
+		return
+	}
+
+}
+
 func HandleGetVideos(w http.ResponseWriter, r *http.Request) {
-	videos, err := serivce.GetVideos()
+	videos, err := service.GetVideos()
 
 	if err != nil {
 		http.Error(w, "Internal Servr Error", http.StatusInternalServerError)
@@ -135,7 +159,7 @@ func HandelDeleteVideo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := serivce.DeleteVideo(videoIDInt); err != nil {
+	if err := service.DeleteVideo(videoIDInt); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			http.Error(w, "Bad Request Error", http.StatusBadRequest)
 			return

@@ -3,7 +3,6 @@ package service
 import (
 	"github.com/st4pasha/YouTube-Clone/services/studio/internal/channel/models"
 	"github.com/st4pasha/YouTube-Clone/services/studio/internal/channel/repositories"
-	videoModels "github.com/st4pasha/YouTube-Clone/services/studio/internal/video/models"
 )
 
 func CreateChannel(channelName string) (models.Channel, error) {
@@ -28,16 +27,6 @@ func DeleteChannel(channelID int) error {
 	}
 
 	return nil
-}
-
-func GetVideosChannel(channelID int) ([]videoModels.Video, error) {
-	videos, err := repositories.GetVideosChannel(channelID)
-
-	if err != nil {
-		return []videoModels.Video{}, err
-	}
-
-	return videos, nil
 }
 
 func ExistsChannel(channelID int) (bool, error) {

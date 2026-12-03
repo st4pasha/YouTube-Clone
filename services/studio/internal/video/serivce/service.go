@@ -1,4 +1,4 @@
-package serivce
+package service
 
 import (
 	"github.com/st4pasha/YouTube-Clone/services/studio/internal/channel/service"
@@ -24,6 +24,16 @@ func CheckExistsChannel(channelID int) (bool, error) {
 	}
 
 	return exists, nil
+}
+
+func GetVideosChannel(channelID int) ([]models.Video, error) {
+	videos, err := repositories.GetVideosChannel(channelID)
+
+	if err != nil {
+		return []models.Video{}, err
+	}
+
+	return videos, nil
 }
 
 func LikeVideo(videoID int) error {
