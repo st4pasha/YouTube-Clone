@@ -5,13 +5,14 @@ import (
 	"errors"
 
 	"github.com/st4pasha/YouTube-Clone/services/studio/internal/channel/models"
+	videoModels "github.com/st4pasha/YouTube-Clone/services/studio/internal/video/models"
 
 	_ "github.com/mattn/go-sqlite3"
 )
 
 func CreateChannel(channelName string) (models.Channel, error) {
 
-	var id int 
+	var id int
 
 	db, err := getConn()
 
@@ -34,7 +35,7 @@ func SubscribeOnChannel(channelID int) error {
 	if err != nil {
 		return err
 	}
-	
+
 	q := `UPDATE channels SET followers = followers + 1 WHERE id = ?`
 
 	result, err := db.Exec(q, channelID)
@@ -80,12 +81,11 @@ func DeleteChannel(channelID int) error {
 	return nil
 }
 
-func ExistsChannel(channelID int) (bool, error){
+func ExistsChannel(channelID int) (bool, error) {
 
 	var titleChannel string
 
 	db, err := getConn()
-
 
 	if err != nil {
 		return false, err
@@ -105,8 +105,59 @@ func ExistsChannel(channelID int) (bool, error){
 
 }
 
+func GetVideosChannel(channelID int) ([]videoModels.Video, error) {
+
+	var IDsVideo []int
+
+	var videos []videoModels.Video
+	db, err := getConn()
+
+	if err != nil {
+		return []videoModels.Video{}, err
+	}
+
+	q := `SELECT video_id FROM channel_video WHERE channel_id = ?`
+
+	rows, err := db.Query(q, channelID)
+
+	if err != nil {
+		return []videoModels.Video{}, err
+	}
+
+	for rows.Next() {
+
+		var id int
+
+		if err := rows.Scan(&id); err != nil {
+			return []videoModels.Video{}, err
+		}
+
+		IDsVideo = append(IDsVideo, id)
+	}
+
+	if rows.Err() != nil {
+		return []videoModels.Video{}, rows.Err()
+	}
+
+	q = `SELECT * FROM videos WHERE id = ?`
+
+	for _, id := range IDsVideo {
+
+		var video videoModels.Video
+
+		if err := db.QueryRow(q, id).Scan(&video.ID, &video.Title, &video.Description, &video.Views, &video.Likes); err != nil {
+			return []videoModels.Video{}, err
+		}
+
+		videos = append(videos, video)
+	}
+
+	return videos, nil
+}
+
 func getConn() (*sql.DB, error) {
-	db, err := sql.Open("sqlite3", "services/studio/channel/internal/data/channel.db")
+	db, err := sql.Open("sqlite3", "services/studio/internal/channel/data/channel.db")
+
 	if err != nil {
 		return nil, err
 	}
