@@ -26,23 +26,12 @@ func CheckExistsChannel(channelID int) (bool, error) {
 	return exists, nil
 }
 
-
 func LikeVideo(videoID int) error {
 	if err := repositories.LikeVideo(videoID); err != nil {
 		return err
 	}
 
 	return nil
-}
-
-func GetVideosChannel(channelID int) ([]models.Video, error){
-	videos, err := repositories.GetVideosChannel(channelID)
-
-	if err != nil {
-		return []models.Video{}, err
-	}
-
-	return videos, nil
 }
 
 func GetVideo(videoID int) (models.Video, error) {

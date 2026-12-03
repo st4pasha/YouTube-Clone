@@ -90,7 +90,30 @@ func HandleDeleteChannel(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
+func HandleGetVideosChannel(w http.ResponseWriter, r *http.Request) {
+	channelID := chi.URLParam(r, "channel_id")
 
-func writeJSON(v any, w http.ResponseWriter) error { 
+	channelIDInt, err := strconv.Atoi(channelID)
+
+	if err != nil {
+		http.Error(w, "Bad Request Error", http.StatusBadRequest)
+		return
+	}
+
+	videos, err := service.GetVideosChannel(channelIDInt)
+
+	if err != nil {
+		http.Error(w, "Internal Servr Error", http.StatusInternalServerError)
+		return
+	}
+
+	if err := writeJSON(videos, w); err != nil {
+		http.Error(w, "Internal Servr Error", http.StatusInternalServerError)
+		return
+	}
+
+}
+
+func writeJSON(v any, w http.ResponseWriter) error {
 	return json.NewEncoder(w).Encode(v)
 }
