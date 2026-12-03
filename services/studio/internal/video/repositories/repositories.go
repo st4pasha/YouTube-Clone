@@ -61,56 +61,6 @@ func LikeVideo(videoID int) error {
 	return nil
 }
 
-func GetVideosChannel(channelID int) ([]models.Video, error) {
-
-	var IDsVideo []int
-
-	var videos []models.Video
-	db, err := getConn()
-
-	if err != nil {
-		return []models.Video{}, err
-	}
-
-	q := `SELECT video_id FROM channel_videos WHERE channel_id = ?`
-
-	rows, err := db.Query(q, channelID)
-
-	if err != nil {
-		return []models.Video{}, err
-	}
-
-	for rows.Next() {
-
-		var id int
-
-		if err := rows.Scan(&id); err != nil {
-			return []models.Video{}, err
-		}
-
-		IDsVideo = append(IDsVideo, id)
-	}
-
-	if rows.Err() != nil {
-		return []models.Video{}, rows.Err()
-	}
-
-	q = `SELECT * FROM videos WHERE id = ?`
-
-	for _, id := range IDsVideo {
-
-		var video models.Video
-
-		if err := db.QueryRow(q, id).Scan(&video.ID, &video.Title, &video.Description, &video.Views, &video.Likes); err != nil {
-			return []models.Video{}, err
-		}
-
-		videos = append(videos, video)
-	}
-
-	return videos, nil
-}
-
 func GetVideo(videoID int) (models.Video, error) {
 
 	var video models.Video
@@ -124,6 +74,12 @@ func GetVideo(videoID int) (models.Video, error) {
 	q := `SELECT * FROM videos WHERE id = ?`
 
 	if err := db.QueryRow(q, videoID).Scan(&video.ID, &video.Title, &video.Description, &video.Views, &video.Likes); err != nil {
+		return models.Video{}, err
+	}
+
+	q = `UPDATE videos SET views = views + 1 WHERE id = ?`
+
+	if _, err := db.Exec(q, videoID); err != nil {
 		return models.Video{}, err
 	}
 

@@ -88,30 +88,6 @@ func HandleLikeVideo(w http.ResponseWriter, r *http.Request) {
 
 }
 
-func HandleGetVideosChannel(w http.ResponseWriter, r *http.Request) {
-	channelID := chi.URLParam(r, "channel_id")
-
-	channelIDInt, err := strconv.Atoi(channelID)
-
-	if err != nil {
-		http.Error(w, "Bad Request Error", http.StatusBadRequest)
-		return
-	}
-
-	videos, err := serivce.GetVideosChannel(channelIDInt)
-
-	if err != nil {
-		http.Error(w, "Internal Servr Error", http.StatusInternalServerError)
-		return
-	}
-
-	if err := writeJSON(videos, w); err != nil {
-		http.Error(w, "Internal Servr Error", http.StatusInternalServerError)
-		return
-	}
-
-}
-
 func HandleGetVideo(w http.ResponseWriter, r *http.Request) {
 	videoID := chi.URLParam(r, "video_id")
 
