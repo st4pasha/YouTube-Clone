@@ -139,6 +139,12 @@ func HandleGetVideos(w http.ResponseWriter, r *http.Request) {
 	videos, err := service.GetVideos()
 
 	if err != nil {
+
+		if err == sql.ErrNoRows {
+			http.Error(w, "Bad Request Error", http.StatusBadRequest)
+			return
+		}
+		
 		http.Error(w, "Internal Servr Error", http.StatusInternalServerError)
 		return
 	}
@@ -168,6 +174,8 @@ func HandelDeleteVideo(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Internal Servr Error", http.StatusInternalServerError)
 		return
 	}
+
+	w.WriteHeader(204)
 }
 
 func writeJSON(v any, w http.ResponseWriter) error {

@@ -162,7 +162,7 @@
     ```
 
 
-12) GET /channels/{channel_id}/videos" - Получить все видео с канала
+12) GET /videos/channel/{channel_id} - Получить все видео с канала
 
     ```sql
     Response: 200 OK

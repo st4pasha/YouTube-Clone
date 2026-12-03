@@ -67,7 +67,7 @@ func GetVideo(videoID int) (models.Video, error) {
 	var video models.Video
 
 	db, err := getConn()
-
+	
 	if err != nil {
 		return models.Video{}, err
 	}
@@ -98,9 +98,10 @@ func GetVideos() ([]models.Video, error) {
 	}
 
 	q := `SELECT * FROM videos`
+	
 	rows, err := db.Query(q)
-
-	if err != nil {
+	
+	if err != nil  {
 		return nil, err
 	}
 
@@ -108,7 +109,7 @@ func GetVideos() ([]models.Video, error) {
 
 		var video models.Video
 
-		if err := rows.Scan(&video.ID, &video.Title, &video.Description, &video.Views, &video.Likes); err != nil {
+		if err := rows.Scan(&video.ID, &video.Title, &video.Description, &video.Views, &video.Likes); err !=  nil {
 			return nil, err
 		}
 
@@ -154,7 +155,7 @@ func DeleteVideo(videoID int) error {
 	}
 
 	return nil
-
+	
 }
 
 func GetVideosChannel(channelID int) ([]models.Video, error) {
