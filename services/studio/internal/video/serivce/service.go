@@ -64,3 +64,11 @@ func GetVideos() ([]models.Video, error) {
 
 	return videos, nil
 }
+
+func DeleteVideo(videoID int) error {
+	if err := repositories.DeleteVideo(videoID); err != nil {
+		return err
+	}
+
+	return nil
+}

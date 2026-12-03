@@ -205,7 +205,7 @@
     ```
 
 
-14) DELETE /videos/channel_id/video_id - удаляет определенное видео на определенном канале
+14) DELETE /videos/video_id - удаляет определенное видео на определенном канале
     
     ``` sql
         Response: None

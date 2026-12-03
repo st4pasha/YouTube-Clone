@@ -19,4 +19,5 @@ func RegisterRoutes(r *chi.Mux) {
 	r.Get("/videos/{video_id}", video.HandleGetVideo)
 	r.Get("/videos/{channel_id}", video.HandleGetVideosChannel)
 	r.Get("/videos", video.HandleGetVideos)
+	r.Delete("/videos/video_id", video.HandelDeleteVideo)
 }

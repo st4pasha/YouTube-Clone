@@ -164,6 +164,41 @@ func GetVideos() ([]models.Video, error) {
 
 	return videos, nil
 }
+
+func DeleteVideo(videoID int) error {
+	db, err := getConn()
+
+	if err != nil {
+		return err
+	}
+
+	q := `DELETE FROM videos WHERE id = ?`
+
+	res, err := db.Exec(q, videoID)
+
+	if err != nil {
+		return err
+	}
+
+	rows, err := res.RowsAffected()
+
+	if err != nil {
+		return err
+	}
+
+	if rows == 0 {
+		return sql.ErrNoRows
+	}
+
+	q = `DELETE FROM channel_video WHERE video_id = ?`
+
+	if _, err := db.Exec(q, videoID); err != nil {
+		return err
+	}
+
+	return nil
+	
+}
 func getConn() (*sql.DB, error) {
 	db, err := sql.Open("sqlite3", "services/studio/internal/video/data/videos.db")
 

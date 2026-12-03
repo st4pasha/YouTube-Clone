@@ -149,6 +149,27 @@ func HandleGetVideos(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+func HandelDeleteVideo(w http.ResponseWriter, r *http.Request) {
+	videoID := chi.URLParam(r, "video_id")
+
+	videoIDInt, err := strconv.Atoi(videoID)
+
+	if err != nil {
+		http.Error(w, "Bad Request Error", http.StatusBadRequest)
+		return
+	}
+
+	if err := serivce.DeleteVideo(videoIDInt); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			http.Error(w, "Bad Request Error", http.StatusBadRequest)
+			return
+		}
+
+		http.Error(w, "Internal Servr Error", http.StatusInternalServerError)
+		return
+	}
+}
+
 func writeJSON(v any, w http.ResponseWriter) error {
 	return json.NewEncoder(w).Encode(v)
 }
