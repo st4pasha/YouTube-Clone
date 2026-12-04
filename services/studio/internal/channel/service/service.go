@@ -1,8 +1,8 @@
 package service
 
 import (
-	"github.com/st4pasha/YouTube-Clone/services/studio/channel/internal/models"
-	"github.com/st4pasha/YouTube-Clone/services/studio/channel/internal/repositories"
+	"github.com/st4pasha/YouTube-Clone/services/studio/internal/channel/models"
+	"github.com/st4pasha/YouTube-Clone/services/studio/internal/channel/repositories"
 )
 
 func CreateChannel(channelName string) (models.Channel, error) {
@@ -27,4 +27,14 @@ func DeleteChannel(channelID int) error {
 	}
 
 	return nil
+}
+
+func ExistsChannel(channelID int) (bool, error) {
+	exists, err := repositories.ExistsChannel(channelID)
+
+	if err != nil {
+		return false, err
+	}
+
+	return exists, nil
 }

@@ -1,0 +1,218 @@
+package repositories
+
+import (
+	"database/sql"
+
+	_ "github.com/mattn/go-sqlite3"
+	"github.com/st4pasha/YouTube-Clone/services/studio/internal/video/models"
+)
+
+func CreateVideo(title string, description string, channelID int) (models.Video, error) {
+
+	var videoID int
+
+	db, err := getConn()
+
+	if err != nil {
+		return models.Video{}, err
+	}
+
+	q := `INSERT INTO videos(title, description, views, likes) VALUES (?, ?, ?, ?) RETURNING id`
+
+	err = db.QueryRow(q, title, description, 0, 0).Scan(&videoID)
+
+	if err != nil {
+		return models.Video{}, err
+	}
+
+	q = `INSERT INTO channel_video(channel_id, video_id) VALUES(?,?)`
+
+	if _, err := db.Exec(q, channelID, videoID); err != nil {
+		return models.Video{}, err
+	}
+
+	return models.Video{ID: videoID, Title: title, Description: description, Views: 0, Likes: 0}, nil
+}
+
+func LikeVideo(videoID int) error {
+	db, err := getConn()
+
+	if err != nil {
+		return err
+	}
+
+	q := `UPDATE videos SET likes = likes + 1 WHERE id = ?`
+
+	res, err := db.Exec(q, videoID)
+
+	if err != nil {
+		return err
+	}
+
+	rows, err := res.RowsAffected()
+
+	if err != nil {
+		return err
+	}
+
+	if rows == 0 {
+		return sql.ErrNoRows
+	}
+
+	return nil
+}
+
+func GetVideo(videoID int) (models.Video, error) {
+
+	var video models.Video
+
+	db, err := getConn()
+	
+	if err != nil {
+		return models.Video{}, err
+	}
+
+	q := `SELECT * FROM videos WHERE id = ?`
+
+	if err := db.QueryRow(q, videoID).Scan(&video.ID, &video.Title, &video.Description, &video.Views, &video.Likes); err != nil {
+		return models.Video{}, err
+	}
+
+	q = `UPDATE videos SET views = views + 1 WHERE id = ?`
+
+	if _, err := db.Exec(q, videoID); err != nil {
+		return models.Video{}, err
+	}
+
+	return video, nil
+}
+
+func GetVideos() ([]models.Video, error) {
+
+	var videos []models.Video
+
+	db, err := getConn()
+
+	if err != nil {
+		return nil, err
+	}
+
+	q := `SELECT * FROM videos`
+	
+	rows, err := db.Query(q)
+	
+	if err != nil  {
+		return nil, err
+	}
+
+	for rows.Next() {
+
+		var video models.Video
+
+		if err := rows.Scan(&video.ID, &video.Title, &video.Description, &video.Views, &video.Likes); err !=  nil {
+			return nil, err
+		}
+
+		videos = append(videos, video)
+	}
+
+	if rows.Err() != nil {
+		return nil, rows.Err()
+	}
+
+	return videos, nil
+}
+
+func DeleteVideo(videoID int) error {
+	db, err := getConn()
+
+	if err != nil {
+		return err
+	}
+
+	q := `DELETE FROM videos WHERE id = ?`
+
+	res, err := db.Exec(q, videoID)
+
+	if err != nil {
+		return err
+	}
+
+	rows, err := res.RowsAffected()
+
+	if err != nil {
+		return err
+	}
+
+	if rows == 0 {
+		return sql.ErrNoRows
+	}
+
+	q = `DELETE FROM channel_video WHERE video_id = ?`
+
+	if _, err := db.Exec(q, videoID); err != nil {
+		return err
+	}
+
+	return nil
+	
+}
+
+func GetVideosChannel(channelID int) ([]models.Video, error) {
+
+	var IDsVideo []int
+
+	var videos []models.Video
+	db, err := getConn()
+
+	if err != nil {
+		return []models.Video{}, err
+	}
+
+	q := `SELECT video_id FROM channel_video WHERE channel_id = ?`
+
+	rows, err := db.Query(q, channelID)
+
+	if err != nil {
+		return []models.Video{}, err
+	}
+
+	for rows.Next() {
+
+		var id int
+
+		if err := rows.Scan(&id); err != nil {
+			return []models.Video{}, err
+		}
+
+		IDsVideo = append(IDsVideo, id)
+	}
+
+	if rows.Err() != nil {
+		return []models.Video{}, rows.Err()
+	}
+
+	q = `SELECT * FROM videos WHERE id = ?`
+
+	for _, id := range IDsVideo {
+
+		var video models.Video
+
+		if err := db.QueryRow(q, id).Scan(&video.ID, &video.Title, &video.Description, &video.Views, &video.Likes); err != nil {
+			return []models.Video{}, err
+		}
+
+		videos = append(videos, video)
+	}
+
+	return videos, nil
+}
+func getConn() (*sql.DB, error) {
+	db, err := sql.Open("sqlite3", "services/studio/internal/video/data/videos.db")
+
+	if err != nil {
+		return nil, err
+	}
+
+	return db, err
+}

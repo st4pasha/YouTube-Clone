@@ -2,15 +2,16 @@ package repositories
 
 import (
 	"database/sql"
+	"errors"
 
-	"github.com/st4pasha/YouTube-Clone/services/studio/channel/internal/models"
+	"github.com/st4pasha/YouTube-Clone/services/studio/internal/channel/models"
 
 	_ "github.com/mattn/go-sqlite3"
 )
 
 func CreateChannel(channelName string) (models.Channel, error) {
 
-	var id int 
+	var id int
 
 	db, err := getConn()
 
@@ -33,7 +34,7 @@ func SubscribeOnChannel(channelID int) error {
 	if err != nil {
 		return err
 	}
-	
+
 	q := `UPDATE channels SET followers = followers + 1 WHERE id = ?`
 
 	result, err := db.Exec(q, channelID)
@@ -78,8 +79,34 @@ func DeleteChannel(channelID int) error {
 
 	return nil
 }
+
+func ExistsChannel(channelID int) (bool, error) {
+
+	var titleChannel string
+
+	db, err := getConn()
+
+	if err != nil {
+		return false, err
+	}
+
+	q := "SELECT id FROM channels WHERE id = ?"
+	if err := db.QueryRow(q, channelID).Scan(&titleChannel); err != nil {
+
+		if errors.Is(err, sql.ErrNoRows) {
+			return false, nil
+		}
+
+		return false, err
+	}
+
+	return true, nil
+
+}
+
 func getConn() (*sql.DB, error) {
-	db, err := sql.Open("sqlite3", "services/studio/channel/internal/data/channel.db")
+	db, err := sql.Open("sqlite3", "services/studio/internal/channel/data/channel.db")
+
 	if err != nil {
 		return nil, err
 	}
