@@ -101,6 +101,12 @@ func HandleGetVideo(w http.ResponseWriter, r *http.Request) {
 	video, err := service.GetVideo(videoIDInt)
 
 	if err != nil {
+
+		if errors.Is(err, sql.ErrNoRows) {
+			http.Error(w, "Status Not Found", http.StatusNotFound)
+			return
+		}
+
 		http.Error(w, "Internal Servr Error", http.StatusInternalServerError)
 		return
 	}
@@ -144,7 +150,7 @@ func HandleGetVideos(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Bad Request Error", http.StatusBadRequest)
 			return
 		}
-		
+
 		http.Error(w, "Internal Servr Error", http.StatusInternalServerError)
 		return
 	}
