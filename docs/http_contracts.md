@@ -65,7 +65,7 @@
     }
 ```
 
-4) POST app/v1/watch/likes/{channel_id}/{video_id}
+4) POST app/v1/watch/likes/{video_id}
 
 * Watch отправляет запрос в Studio: POST /videos/like/{video_id}
 

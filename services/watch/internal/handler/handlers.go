@@ -36,7 +36,7 @@ func handleGetVideos(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := writeJSON(videos, w, 200); err != nil {
+	if err := writeJSON(videos, w); err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
@@ -73,7 +73,7 @@ func handleGetVideosChannel(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := writeJSON(videos, w, 200); err != nil {
+	if err := writeJSON(videos, w); err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
@@ -107,12 +107,100 @@ func handleGetVideo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := writeJSON(video, w, 200); err != nil {
+	if err := writeJSON(video, w); err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
 }
 
+func handleLikeVideo(w http.ResponseWriter, r *http.Request) {
+
+	var sucess bool
+
+	client := getClient()
+
+	videoID := chi.URLParam(r, "video_id")
+
+	path := "http://localhost:8081/videos/like/" + videoID
+
+	req, err := http.NewRequest("POST", path, nil)
+
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
+	resp, err := client.Do(req)
+
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
+	defer resp.Body.Close()
+
+	if err := json.NewDecoder(resp.Body).Decode(&sucess); err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
+	if !sucess {
+		http.Error(w, "Status Bad Request", http.StatusBadRequest)
+		return
+	} 
+
+
+	w.WriteHeader(201)
+
+	if err := writeJSON(sucess, w); err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+}
+
+func handleSubscribeChannel(w http.ResponseWriter, r *http.Request) {
+
+	var sucess bool
+
+	channelID := chi.URLParam(r, "channel_id")
+
+	client := getClient()
+
+	path := "http://localhost:8081/channels/subscribe/{channel_id}" + channelID
+
+	req, err := http.NewRequest("POST", path, nil)
+
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
+	resp, err := client.Do(req)
+
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
+	defer resp.Body.Close()
+
+	if err := json.NewDecoder(resp.Body).Decode(&sucess); err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
+	if !sucess {
+		http.Error(w, "Status Bad Request", http.StatusBadRequest)
+		return
+	}
+
+	w.WriteHeader(201)
+
+	if err := writeJSON(sucess, w); err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+}
 func handleStatus(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 }
@@ -120,17 +208,20 @@ func handleStatus(w http.ResponseWriter, r *http.Request) {
 func RegisterHandlers() *chi.Mux {
 	chi := chi.NewRouter()
 
+
 	chi.Get("/status", handleStatus)
+
+	// Watch
 	chi.Get("/app/v1/watch", handleGetVideos)
 	chi.Get("/app/v1/watch/{channel_id}", handleGetVideosChannel)
 	chi.Get("/app/v1/watch/video/{video_id}", handleGetVideo)
+	chi.Post("/app/v1/watch/likes/{video_id}", handleLikeVideo)
+	chi.Post("/app/v1/watch/subscribe/{channel_id}", handleSubscribeChannel)
 
 	return chi
 }
 
-func writeJSON(v any, w http.ResponseWriter, status int) error {
-	w.WriteHeader(status)
-
+func writeJSON(v any, w http.ResponseWriter) error {
 	return json.NewEncoder(w).Encode(v)
 }
 
