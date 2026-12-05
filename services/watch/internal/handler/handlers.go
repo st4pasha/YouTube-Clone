@@ -166,7 +166,7 @@ func handleSubscribeChannel(w http.ResponseWriter, r *http.Request) {
 
 	client := getClient()
 
-	path := "http://localhost:8081/channels/subscribe/{channel_id}" + channelID
+	path := "http://localhost:8081/channels/subscribe/" + channelID
 
 	req, err := http.NewRequest("POST", path, nil)
 
@@ -213,7 +213,7 @@ func RegisterHandlers() *chi.Mux {
 
 	// Watch
 	chi.Get("/app/v1/watch", handleGetVideos)
-	chi.Get("/app/v1/watch/{channel_id}", handleGetVideosChannel)
+	chi.Get("/app/v1/watch/channel/{channel_id}", handleGetVideosChannel)
 	chi.Get("/app/v1/watch/video/{video_id}", handleGetVideo)
 	chi.Post("/app/v1/watch/likes/{video_id}", handleLikeVideo)
 	chi.Post("/app/v1/watch/subscribe/{channel_id}", handleSubscribeChannel)
