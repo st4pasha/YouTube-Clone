@@ -28,9 +28,9 @@
     ]
 ```
 
-2) GET app/v1/watch/{channel_id}
+2) GET app/v1/watch/channel/{channel_id}
 
-* Watch отправляет запрос в Studio: GET /videos/{channel_id}
+* Watch отправляет запрос в Studio: GET /videos/channel/{channel_id}
 
 ``` json
     Request: None
@@ -47,9 +47,9 @@
     ]
 ```
 
-3) GET app/v1/watch/{channel_id}/{video_id} 
+3) GET app/v1/watch/video/{video_id} 
 
-* Watch отправляет запрос в Studio: GET /videos/{channel_id}/{video_id}
+* Watch отправляет запрос в Studio: GET /videos/{video_id}
 
 ``` json 
     Request: None
@@ -65,7 +65,7 @@
     }
 ```
 
-4) POST app/v1/watch/likes/{channel_id}/{video_id}
+4) POST app/v1/watch/likes/{video_id}
 
 * Watch отправляет запрос в Studio: POST /videos/like/{video_id}
 

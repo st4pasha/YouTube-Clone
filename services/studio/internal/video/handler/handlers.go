@@ -63,6 +63,9 @@ func HandleCreateVideo(w http.ResponseWriter, r *http.Request) {
 }
 
 func HandleLikeVideo(w http.ResponseWriter, r *http.Request) {
+
+	var sucess bool = true
+
 	videoID := chi.URLParam(r, "video_id")
 
 	videoIDInt, err := strconv.Atoi(videoID)
@@ -85,6 +88,11 @@ func HandleLikeVideo(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.WriteHeader(201)
+
+	if err := writeJSON(sucess, w); err != nil {
+		http.Error(w, "Internal Servr Error", http.StatusInternalServerError)
+		return
+	}
 
 }
 
