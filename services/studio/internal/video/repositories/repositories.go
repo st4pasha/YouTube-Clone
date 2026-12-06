@@ -11,6 +11,12 @@ func CreateVideo(title string, description string, channelID int) (models.Video,
 
 	var videoID int
 
+	dbChannelVideo, err := getConnChannelVideo()
+
+	if err != nil {
+		return models.Video{}, err
+	}
+
 	db, err := getConn()
 
 	if err != nil {
@@ -27,7 +33,7 @@ func CreateVideo(title string, description string, channelID int) (models.Video,
 
 	q = `INSERT INTO channel_video(channel_id, video_id) VALUES(?,?)`
 
-	if _, err := db.Exec(q, channelID, videoID); err != nil {
+	if _, err := dbChannelVideo.Exec(q, channelID, videoID); err != nil {
 		return models.Video{}, err
 	}
 
@@ -67,7 +73,7 @@ func GetVideo(videoID int) (models.Video, error) {
 	var video models.Video
 
 	db, err := getConn()
-	
+
 	if err != nil {
 		return models.Video{}, err
 	}
@@ -98,10 +104,10 @@ func GetVideos() ([]models.Video, error) {
 	}
 
 	q := `SELECT * FROM videos`
-	
+
 	rows, err := db.Query(q)
-	
-	if err != nil  {
+
+	if err != nil {
 		return nil, err
 	}
 
@@ -109,7 +115,7 @@ func GetVideos() ([]models.Video, error) {
 
 		var video models.Video
 
-		if err := rows.Scan(&video.ID, &video.Title, &video.Description, &video.Views, &video.Likes); err !=  nil {
+		if err := rows.Scan(&video.ID, &video.Title, &video.Description, &video.Views, &video.Likes); err != nil {
 			return nil, err
 		}
 
@@ -155,7 +161,7 @@ func DeleteVideo(videoID int) error {
 	}
 
 	return nil
-	
+
 }
 
 func GetVideosChannel(channelID int) ([]models.Video, error) {
@@ -163,6 +169,13 @@ func GetVideosChannel(channelID int) ([]models.Video, error) {
 	var IDsVideo []int
 
 	var videos []models.Video
+
+	dbChannelVideo, err := getConnChannelVideo()
+
+	if err != nil {
+		return nil, err
+	}
+
 	db, err := getConn()
 
 	if err != nil {
@@ -171,7 +184,7 @@ func GetVideosChannel(channelID int) ([]models.Video, error) {
 
 	q := `SELECT video_id FROM channel_video WHERE channel_id = ?`
 
-	rows, err := db.Query(q, channelID)
+	rows, err := dbChannelVideo.Query(q, channelID)
 
 	if err != nil {
 		return []models.Video{}, err
@@ -215,4 +228,14 @@ func getConn() (*sql.DB, error) {
 	}
 
 	return db, err
+}
+
+func getConnChannelVideo() (*sql.DB, error) {
+	db, err := sql.Open("sqlite3", "services/studio/internal/video/data/channel_videos.db")
+
+	if err != nil {
+		return nil, err
+	}
+
+	return db, nil
 }
