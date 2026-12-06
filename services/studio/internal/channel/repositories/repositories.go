@@ -82,7 +82,7 @@ func DeleteChannel(channelID int) error {
 
 func ExistsChannel(channelID int) (bool, error) {
 
-	var titleChannel string
+	var channelName string
 
 	db, err := getConn()
 
@@ -90,8 +90,8 @@ func ExistsChannel(channelID int) (bool, error) {
 		return false, err
 	}
 
-	q := "SELECT title FROM channels WHERE id = ?"
-	if err := db.QueryRow(q, channelID).Scan(&titleChannel); err != nil {
+	q := "SELECT channel_name FROM channels WHERE id = ?"
+	if err := db.QueryRow(q, channelID).Scan(&channelName); err != nil {
 
 		if errors.Is(err, sql.ErrNoRows) {
 			return false, nil
