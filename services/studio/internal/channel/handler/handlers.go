@@ -40,6 +40,9 @@ func HandleCreateChannel(w http.ResponseWriter, r *http.Request) {
 }
 
 func HandleSubscribeChannel(w http.ResponseWriter, r *http.Request) {
+
+	var sucess bool = true
+
 	channelID := chi.URLParam(r, "channel_id")
 
 	if channelID == "" {
@@ -65,6 +68,11 @@ func HandleSubscribeChannel(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.WriteHeader(201)
+	
+	if err := writeJSON(sucess, w); err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
 }
 
 func HandleDeleteChannel(w http.ResponseWriter, r *http.Request) {

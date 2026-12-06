@@ -90,7 +90,7 @@ func ExistsChannel(channelID int) (bool, error) {
 		return false, err
 	}
 
-	q := "SELECT id FROM channels WHERE id = ?"
+	q := "SELECT title FROM channels WHERE id = ?"
 	if err := db.QueryRow(q, channelID).Scan(&titleChannel); err != nil {
 
 		if errors.Is(err, sql.ErrNoRows) {
