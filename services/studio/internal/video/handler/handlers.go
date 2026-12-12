@@ -8,26 +8,29 @@ import (
 	"strconv"
 
 	"github.com/go-chi/chi/v5"
-	"github.com/st4pasha/YouTube-Clone/services/studio/internal/video/dto"
 	service "github.com/st4pasha/YouTube-Clone/services/studio/internal/video/serivce"
 )
 
-func HandleCreateVideo(w http.ResponseWriter, r *http.Request) {
-	var createVideoDTO dto.CreateVideoDTO
+func HandleUploadsVideo(w http.ResponseWriter, r *http.Request) {
 
 	channelID := chi.URLParam(r, "channel_id")
+
+	if channelID == "" {
+		http.Error(w, "Bad Request Error", http.StatusBadRequest)
+		return
+	}
 
 	channelIDInt, err := strconv.Atoi(channelID)
 
 	if err != nil {
-		http.Error(w, "Status Bad Request", http.StatusBadRequest)
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
 
 	exists, err := service.CheckExistsChannel(channelIDInt)
 
 	if err != nil {
-		http.Error(w, "Internal Servr Error", http.StatusInternalServerError)
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
 
@@ -36,27 +39,32 @@ func HandleCreateVideo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := json.NewDecoder(r.Body).Decode(&createVideoDTO); err != nil {
+	file, header, err := r.FormFile("video")
+
+	if err != nil {
 		http.Error(w, "Bad Request Error", http.StatusBadRequest)
 		return
 	}
 
-	video, err := service.CreateVideo(createVideoDTO.Title, createVideoDTO.Description, channelIDInt)
+	defer file.Close()
+
+	title := r.FormValue("title")
+
+	description := r.FormValue("description")
+
+	video, err := service.UploadsVideo(file, title, description, header.Filename, channelIDInt)
 
 	if err != nil {
-		http.Error(w, "Internal Servr Error", http.StatusInternalServerError)
+		http.Error(w, "Status Bad Request", http.StatusBadRequest)
 		return
 	}
 
-	w.WriteHeader(201)
-
 	if err := writeJSON(video, w); err != nil {
-		http.Error(w, "Internal Servr Error", http.StatusInternalServerError)
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
 
 }
-
 func HandleLikeVideo(w http.ResponseWriter, r *http.Request) {
 
 	var sucess bool = true
@@ -113,6 +121,8 @@ func HandleGetVideo(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Internal Servr Error", http.StatusInternalServerError)
 		return
 	}
+	
+	w.WriteHeader(201)
 
 	if err := writeJSON(video, w); err != nil {
 		http.Error(w, "Internal Servr Error", http.StatusInternalServerError)

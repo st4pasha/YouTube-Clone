@@ -1,20 +1,22 @@
 package service
 
 import (
+	"mime/multipart"
+
 	"github.com/st4pasha/YouTube-Clone/services/studio/internal/channel/service"
 	"github.com/st4pasha/YouTube-Clone/services/studio/internal/video/models"
 	"github.com/st4pasha/YouTube-Clone/services/studio/internal/video/repositories"
 )
 
-func CreateVideo(title, descrtiption string, channelID int) (models.Video, error) {
+func UploadsVideo(file multipart.File, title, description, fileName string, channelID int) (models.Video, error) {
 
-	video := models.Video{Title: title, Description: descrtiption, ID: 0}
+	video := models.Video{ID: 0, Title: title, Description: description}
 
 	if err := video.Valid(); err != nil {
 		return models.Video{}, err
 	}
 
-	video, err := repositories.CreateVideo(video, channelID)
+	video, err := repositories.UploadsVideo(file, fileName, channelID, video)
 
 	if err != nil {
 		return models.Video{}, err

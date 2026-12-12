@@ -14,7 +14,7 @@ func RegisterRoutes(r *chi.Mux) {
 	r.Delete("/channels/{channel_id}", channel.HandleDeleteChannel)
 
 	// video routes
-	r.Post("/videos/{channel_id}", video.HandleCreateVideo)
+	r.Post("/videos/{channel_id}", video.HandleUploadsVideo)
 	r.Post("/videos/like/{video_id}", video.HandleLikeVideo)
 	r.Get("/videos/{video_id}", video.HandleGetVideo)
 	r.Get("/videos", video.HandleGetVideos)

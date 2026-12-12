@@ -1,6 +1,6 @@
 -- +goose Up
 SELECT 'up SQL query';
-CREATE TABLE IF NOT EXISTS videos(id INTEGER PRIMARY KEY, title TEXT, description TEXT, views INTEGER, likes INTEGER);
+CREATE TABLE IF NOT EXISTS videos(id INTEGER PRIMARY KEY, title TEXT, description TEXT, path TEXT, views INTEGER, likes INTEGER);
 
 -- +goose Down
 SELECT 'down SQL query';
