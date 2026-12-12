@@ -8,13 +8,13 @@ import (
 
 func CreateVideo(title, descrtiption string, channelID int) (models.Video, error) {
 
-	video := models.Video{Title: title, Description: descrtiption, ID: channelID}
+	video := models.Video{Title: title, Description: descrtiption, ID: 0}
 
 	if err := video.Valid(); err != nil {
 		return models.Video{}, err
 	}
 
-	video, err := repositories.CreateVideo(video)
+	video, err := repositories.CreateVideo(video, channelID)
 
 	if err != nil {
 		return models.Video{}, err
