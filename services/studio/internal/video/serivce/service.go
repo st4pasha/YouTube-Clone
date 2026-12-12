@@ -7,7 +7,14 @@ import (
 )
 
 func CreateVideo(title, descrtiption string, channelID int) (models.Video, error) {
-	video, err := repositories.CreateVideo(title, descrtiption, channelID)
+
+	video := models.Video{Title: title, Description: descrtiption, ID: channelID}
+
+	if err := video.Valid(); err != nil {
+		return models.Video{}, err
+	}
+
+	video, err := repositories.CreateVideo(video)
 
 	if err != nil {
 		return models.Video{}, err

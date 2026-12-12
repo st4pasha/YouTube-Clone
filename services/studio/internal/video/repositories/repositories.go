@@ -7,7 +7,7 @@ import (
 	"github.com/st4pasha/YouTube-Clone/services/studio/internal/video/models"
 )
 
-func CreateVideo(title string, description string, channelID int) (models.Video, error) {
+func CreateVideo(video models.Video) (models.Video, error) {
 
 	var videoID int
 
@@ -25,7 +25,7 @@ func CreateVideo(title string, description string, channelID int) (models.Video,
 
 	q := `INSERT INTO videos(title, description, views, likes) VALUES (?, ?, ?, ?) RETURNING id`
 
-	err = db.QueryRow(q, title, description, 0, 0).Scan(&videoID)
+	err = db.QueryRow(q, video.Title, video.Description, 0, 0).Scan(&videoID)
 
 	if err != nil {
 		return models.Video{}, err
@@ -33,11 +33,11 @@ func CreateVideo(title string, description string, channelID int) (models.Video,
 
 	q = `INSERT INTO channel_video(channel_id, video_id) VALUES(?,?)`
 
-	if _, err := dbChannelVideo.Exec(q, channelID, videoID); err != nil {
+	if _, err := dbChannelVideo.Exec(q, video.ID, videoID); err != nil {
 		return models.Video{}, err
 	}
 
-	return models.Video{ID: videoID, Title: title, Description: description, Views: 0, Likes: 0}, nil
+	return models.Video{ID: videoID, Title: video.Title, Description: video.Description, Views: 0, Likes: 0}, nil
 }
 
 func LikeVideo(videoID int) error {

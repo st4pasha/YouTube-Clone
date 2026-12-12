@@ -41,11 +41,6 @@ func HandleCreateVideo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := createVideoDTO.Valid(); err != nil {
-		http.Error(w, "Bad Request Error", http.StatusBadRequest)
-		return
-	}
-
 	video, err := service.CreateVideo(createVideoDTO.Title, createVideoDTO.Description, channelIDInt)
 
 	if err != nil {
