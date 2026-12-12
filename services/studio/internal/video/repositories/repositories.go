@@ -2,14 +2,35 @@ package repositories
 
 import (
 	"database/sql"
+	"io"
+	"mime/multipart"
+	"os"
+	"path/filepath"
 
 	_ "github.com/mattn/go-sqlite3"
 	"github.com/st4pasha/YouTube-Clone/services/studio/internal/video/models"
 )
 
-func CreateVideo(title string, description string, channelID int) (models.Video, error) {
+func UploadsVideo(file multipart.File, fileName string, channelID int, video models.Video) (models.Video, error) {
 
+	var path string = "internal/video/data/videos"
 	var videoID int
+
+	defer file.Close()
+
+	filePath := filepath.Join(path, fileName)
+
+	fileCreated, err := os.Create(filePath)
+
+	if err != nil {
+		return models.Video{}, err
+	}
+
+	defer fileCreated.Close()
+
+	if _, err := io.Copy(fileCreated, file); err != nil {
+		return models.Video{}, err
+	}
 
 	dbChannelVideo, err := getConnChannelVideo()
 
@@ -23,9 +44,9 @@ func CreateVideo(title string, description string, channelID int) (models.Video,
 		return models.Video{}, err
 	}
 
-	q := `INSERT INTO videos(title, description, views, likes) VALUES (?, ?, ?, ?) RETURNING id`
+	q := `INSERT INTO videos(title, description, path, views, likes) VALUES (?, ?, ?, ?, ?) RETURNING id`
 
-	err = db.QueryRow(q, title, description, 0, 0).Scan(&videoID)
+	err = db.QueryRow(q, video.Title, video.Description, filePath, 0, 0).Scan(&videoID)
 
 	if err != nil {
 		return models.Video{}, err
@@ -37,7 +58,7 @@ func CreateVideo(title string, description string, channelID int) (models.Video,
 		return models.Video{}, err
 	}
 
-	return models.Video{ID: videoID, Title: title, Description: description, Views: 0, Likes: 0}, nil
+	return models.Video{ID: videoID, Title: video.Title, Description: video.Description}, nil
 }
 
 func LikeVideo(videoID int) error {
@@ -72,6 +93,8 @@ func GetVideo(videoID int) (models.Video, error) {
 
 	var video models.Video
 
+	var videoPath string
+
 	db, err := getConn()
 
 	if err != nil {
@@ -80,7 +103,7 @@ func GetVideo(videoID int) (models.Video, error) {
 
 	q := `SELECT * FROM videos WHERE id = ?`
 
-	if err := db.QueryRow(q, videoID).Scan(&video.ID, &video.Title, &video.Description, &video.Views, &video.Likes); err != nil {
+	if err := db.QueryRow(q, videoID).Scan(&video.ID, &video.Title, &video.Description, &videoPath, &video.Views, &video.Likes); err != nil {
 		return models.Video{}, err
 	}
 
