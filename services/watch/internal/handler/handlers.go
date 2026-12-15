@@ -15,7 +15,7 @@ func handleGetVideos(w http.ResponseWriter, r *http.Request) {
 
 	client := getClient()
 
-	req, err := http.NewRequest("GET", "http://localhost:8081/videos", nil)
+	req, err := http.NewRequest("GET", "http://localhost:8081/app/v1/videos", nil)
 
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
@@ -50,7 +50,7 @@ func handleGetVideosChannel(w http.ResponseWriter, r *http.Request) {
 
 	channelID := chi.URLParam(r, "channel_id")
 
-	path := "http://localhost:8081/videos/channel/" + channelID
+	path := "http://localhost:8081/app/v1/videos/channel/" + channelID
 
 	req, err := http.NewRequest("GET", path, nil)
 
@@ -80,13 +80,14 @@ func handleGetVideosChannel(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleGetVideo(w http.ResponseWriter, r *http.Request) {
+
 	var video models.Video
 
 	client := getClient()
 
 	videoID := chi.URLParam(r, "video_id")
 
-	path := "http://localhost:8081/videos/" + videoID
+	path := "http://localhost:8081/app/v1/videos/" + videoID
 
 	req, err := http.NewRequest("GET", path, nil)
 
@@ -121,7 +122,7 @@ func handleLikeVideo(w http.ResponseWriter, r *http.Request) {
 
 	videoID := chi.URLParam(r, "video_id")
 
-	path := "http://localhost:8081/videos/like/" + videoID
+	path := "http://localhost:8081/app/v1/videos/like/" + videoID
 
 	req, err := http.NewRequest("POST", path, nil)
 
@@ -147,8 +148,7 @@ func handleLikeVideo(w http.ResponseWriter, r *http.Request) {
 	if !sucess {
 		http.Error(w, "Status Bad Request", http.StatusBadRequest)
 		return
-	} 
-
+	}
 
 	w.WriteHeader(201)
 
@@ -166,7 +166,7 @@ func handleSubscribeChannel(w http.ResponseWriter, r *http.Request) {
 
 	client := getClient()
 
-	path := "http://localhost:8081/channels/subscribe/" + channelID
+	path := "http://localhost:8081/app/v1/channels/subscribe/" + channelID
 
 	req, err := http.NewRequest("POST", path, nil)
 
@@ -207,7 +207,6 @@ func handleStatus(w http.ResponseWriter, r *http.Request) {
 
 func RegisterHandlers() *chi.Mux {
 	chi := chi.NewRouter()
-
 
 	chi.Get("/status", handleStatus)
 

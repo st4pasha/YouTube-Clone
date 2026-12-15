@@ -8,6 +8,7 @@ type Video struct {
 	Description string
 	Views       int
 	Likes       int
+	VideoURL string
 }
 
 func (v Video) Valid() error {

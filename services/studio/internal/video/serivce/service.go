@@ -63,6 +63,15 @@ func GetVideo(videoID int) (models.Video, error) {
 	return video, nil
 }
 
+func GetPathVideo(videoID int) (string, error) {
+	pathVideo, err := repositories.GetPathVideo(videoID)
+
+	if err != nil {
+		return "", err
+	}
+	
+	return pathVideo, nil
+}
 func GetVideos() ([]models.Video, error) {
 	videos, err := repositories.GetVideos()
 

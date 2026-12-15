@@ -121,8 +121,6 @@ func HandleGetVideo(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Internal Servr Error", http.StatusInternalServerError)
 		return
 	}
-	
-	w.WriteHeader(201)
 
 	if err := writeJSON(video, w); err != nil {
 		http.Error(w, "Internal Servr Error", http.StatusInternalServerError)
@@ -195,6 +193,26 @@ func HandelDeleteVideo(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.WriteHeader(204)
+}
+
+func HandelGetFile(w http.ResponseWriter, r *http.Request) {
+	videoID := chi.URLParam(r, "video_id")
+
+	videoIDInt, err := strconv.Atoi(videoID)
+
+	if err != nil {
+		http.Error(w, "Bad Request Error", http.StatusBadRequest)
+		return
+	}
+
+	videoPath, err := service.GetPathVideo(videoIDInt)
+
+	if err != nil {
+		http.Error(w, "Internal Servr Error", http.StatusInternalServerError)
+		return
+	}
+
+	http.ServeFile(w, r, videoPath)
 }
 
 func writeJSON(v any, w http.ResponseWriter) error {
