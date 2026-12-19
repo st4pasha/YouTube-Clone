@@ -9,15 +9,18 @@ import (
 func RegisterRoutes(r *chi.Mux) {
 
 	// channel routes
-	r.Post("/channels", channel.HandleCreateChannel)
-	r.Post("/channels/subscribe/{channel_id}", channel.HandleSubscribeChannel)
-	r.Delete("/channels/{channel_id}", channel.HandleDeleteChannel)
+	r.Post("/app/v1/channels", channel.HandleCreateChannel)
+	r.Post("/app/v1/channels/subscribe/{channel_id}", channel.HandleSubscribeChannel)
+	r.Delete("/app/v1/channels/{channel_id}", channel.HandleDeleteChannel)
 
 	// video routes
-	r.Post("/videos/{channel_id}", video.HandleCreateVideo)
-	r.Post("/videos/like/{video_id}", video.HandleLikeVideo)
-	r.Get("/videos/{video_id}", video.HandleGetVideo)
-	r.Get("/videos", video.HandleGetVideos)
-	r.Delete("/videos/{video_id}", video.HandelDeleteVideo)
-	r.Get("/videos/channel/{channel_id}", video.HandleGetVideosChannel)
+	r.Post("/app/v1/videos/{channel_id}", video.HandleUploadsVideo)
+	r.Post("/app/v1/videos/like/{video_id}", video.HandleLikeVideo)
+	r.Get("/app/v1/videos/{video_id}", video.HandleGetVideo)
+	r.Get("/app/v1/videos", video.HandleGetVideos)
+	r.Delete("/app/v1/videos/{video_id}", video.HandelDeleteVideo)
+	r.Get("/app/v1/videos/channel/{channel_id}", video.HandleGetVideosChannel)
+
+	// video.mp4 router
+	r.Get("/videos/{video_id}", video.HandelGetFile)
 }
