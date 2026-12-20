@@ -1,10 +1,10 @@
 package models
 
 type Video struct {
-	ID          int
-	Title       string
-	Description string
-	Views       int
-	Likes       int
-	VideoURL    string
+	ID          int    `json:"id"`
+	Title       string `json:"title"`
+	Description string `json:"description"`
+	Views       int    `json:"views"`
+	Likes       int    `json:"likes"`
+	VideoURL    string `json:"videoURL"`
 }

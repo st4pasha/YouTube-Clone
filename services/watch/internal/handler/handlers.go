@@ -218,6 +218,7 @@ func RegisterHandlers() *chi.Mux {
 	chi.Post("/app/v1/watch/subscribe/{channel_id}", handleSubscribeChannel)
 
 	return chi
+	
 }
 
 func writeJSON(v any, w http.ResponseWriter) error {
