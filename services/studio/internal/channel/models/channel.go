@@ -1,7 +1,7 @@
 package models
 
 type Channel struct {
-	Id int
-	ChannelName string
-	Followers int
+    ID          int    `json:"id"`
+    ChannelName string `json:"channel_name"`
+    Followers   int    `json:"followers"`
 }

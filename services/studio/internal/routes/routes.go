@@ -2,11 +2,18 @@ package routes
 
 import (
 	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/cors"
 	channel "github.com/st4pasha/YouTube-Clone/services/studio/internal/channel/handler"
 	video "github.com/st4pasha/YouTube-Clone/services/studio/internal/video/handler"
 )
 
 func RegisterRoutes(r *chi.Mux) {
+
+	r.Use(cors.Handler(cors.Options{
+		AllowedOrigins: []string{"http://localhost:5173"},
+		AllowedMethods: []string{"GET", "POST", "DELETE"},
+		AllowedHeaders: []string{"Accept", "Authorization", "Content-Type"},
+	}))
 
 	// channel routes
 	r.Post("/app/v1/channels", channel.HandleCreateChannel)
