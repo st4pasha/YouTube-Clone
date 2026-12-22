@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/cors"
 	"github.com/st4pasha/YouTube-Clone/services/watch/internal/models"
 )
 
@@ -208,6 +209,12 @@ func handleStatus(w http.ResponseWriter, r *http.Request) {
 func RegisterHandlers() *chi.Mux {
 	chi := chi.NewRouter()
 
+	chi.Use(cors.Handler(cors.Options{
+		AllowedOrigins: []string{"http://localhost:5173"},
+		AllowedMethods: []string{"GET", "POST", "DELETE"},
+		AllowedHeaders: []string{"Accept", "Authorization", "Content-Type"},
+	}))
+
 	chi.Get("/status", handleStatus)
 
 	// Watch
@@ -218,7 +225,7 @@ func RegisterHandlers() *chi.Mux {
 	chi.Post("/app/v1/watch/subscribe/{channel_id}", handleSubscribeChannel)
 
 	return chi
-	
+
 }
 
 func writeJSON(v any, w http.ResponseWriter) error {

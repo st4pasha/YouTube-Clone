@@ -25,7 +25,7 @@ func CreateChannel(channelName string) (models.Channel, error) {
 		return models.Channel{}, err
 	}
 
-	return models.Channel{Id: id, ChannelName: channelName, Followers: 0}, nil
+	return models.Channel{ID: id, ChannelName: channelName, Followers: 0}, nil
 }
 
 func SubscribeOnChannel(channelID int) error {
