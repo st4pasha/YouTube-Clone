@@ -35,6 +35,16 @@ async function uploadVideo(url) {
       method: 'POST',
       body: formData 
     })
+
+    if (response.ok) {
+      alert("Видео успешно создано")
+      channelID.value = ''
+      title.value = ''
+      description.value = ''
+      selectedFile.value = null
+    } else {
+      alert("Ошибка при создании видео")
+    }
   } catch (e) {
     console.log(e)
   }
@@ -45,6 +55,7 @@ async function getVideos(url) {
     
     const data = await (await fetch(url)).json()
     videos.value = data
+
 
   } catch (e) {
     console.log(e)
